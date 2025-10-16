@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRAVELMATE - Your AI-Powered Travel Companion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom animations and styles */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .float-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .hero-gradient {
+            background: linear-gradient(135deg, #3b82f6 0%, #1e40af 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .nav-link {
+            position: relative;
+            transition: color 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #3b82f6;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after,
+        .nav-link.active::after {
+            width: 100%;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .loading-spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .feature-card {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.9);
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0 flex items-center">
+                        <i class="fas fa-plane text-blue-600 text-2xl mr-2"></i>
+                        <span class="text-xl font-bold text-blue-900">TRAVELMATE</span>
+                    </div>
+                    <div class="hidden md:ml-6 md:flex md:space-x-8">
+                        <a href="#home" class="nav-link active text-gray-900 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                            Home
+                        </a>
+                        <a href="#trip-planner" class="nav-link text-gray-500 hover:text-gray-900 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                            Trip Planner
+                        </a>
+                        <a href="#bookings" class="nav-link text-gray-500 hover:text-gray-900 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                            My Bookings
+                        </a>
+                        <a href="#maps" class="nav-link text-gray-500 hover:text-gray-900 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                            Maps
+                        </a>
+                        <a href="#ai-assistant" class="nav-link text-gray-500 hover:text-gray-900 inline-flex items-center px-1 pt-1 text-sm font-medium">
+                            TravelMate AI
+                        </a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="showLoginModal()" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Login
+                    </button>
+                    <button onclick="toggleMobileMenu()" class="md:hidden text-gray-500 hover:text-gray-900">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Mobile menu -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white border-t">
+            <div class="px-2 pt-2 pb-3 space-y-1">
+                <a href="#home" class="block px-3 py-2 text-gray-900 font-medium">Home</a>
+                <a href="#trip-planner" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Trip Planner</a>
+                <a href="#bookings" class="block px-3 py-2 text-gray-600 hover:text-gray-900">My Bookings</a>
+                <a href="#maps" class="block px-3 py-2 text-gray-600 hover:text-gray-900">Maps</a>
+                <a href="#ai-assistant" class="block px-3 py-2 text-gray-600 hover:text-gray-900">TravelMate AI</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-gradient text-white py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center fade-in">
+                <div class="mb-8">
+                    <i class="fas fa-plane text-6xl float-animation"></i>
+                </div>
+                <h1 class="text-4xl md:text-6xl font-bold mb-6">
+                    Welcome to TRAVELMATE
+                </h1>
+                <p class="text-xl md:text-2xl mb-8 text-blue-100">
+                    Your AI-Powered Travel Companion for Unforgettable Adventures
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onclick="showTripPlanner()" class="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition transform hover:scale-105">
+                        <i class="fas fa-route mr-2"></i>Start Planning
+                    </button>
+                    <button onclick="showAIAssistant()" class="glass-effect text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:bg-opacity-20 transition transform hover:scale-105">
+                        <i class="fas fa-robot mr-2"></i>Try AI Assistant
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    Why Choose TRAVELMATE?
+                </h2>
+                <p class="text-lg text-gray-600">
+                    Experience the future of travel planning with our intelligent features
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="card-hover feature-card p-6 rounded-xl shadow-lg">
+                    <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-robot text-blue-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">AI-Powered Planning</h3>
+                    <p class="text-gray-600">Get personalized travel recommendations and itineraries powered by advanced AI technology.</p>
+                </div>
+                
+                <div class="card-hover feature-card p-6 rounded-xl shadow-lg">
+                    <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-map-marked-alt text-green-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Interactive Maps</h3>
+                    <p class="text-gray-600">Explore destinations with detailed maps, real-time updates, and location-based insights.</p>
+                </div>
+                
+                <div class="card-hover feature-card p-6 rounded-xl shadow-lg">
+                    <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-calendar-check text-purple-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Smart Booking</h3>
+                    <p class="text-gray-600">Find the best deals on flights, hotels, and activities with our intelligent booking system.</p>
+                </div>
+                
+                <div class="card-hover feature-card p-6 rounded-xl shadow-lg">
+                    <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-users text-orange-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Community Reviews</h3>
+                    <p class="text-gray-600">Read authentic reviews and share your experiences with fellow travelers.</p>
+                </div>
+                
+                <div class="card-hover feature-card p-6 rounded-xl shadow-lg">
+                    <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-heart text-red-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Save Favorites</h3>
+                    <p class="text-gray-600">Build your personal travel wishlist and save places you want to visit.</p>
+                </div>
+                
+                <div class="card-hover feature-card p-6 rounded-xl shadow-lg">
+                    <div class="w-12 h-12 bg-indigo-100 rounded-lg flex items-center justify-center mb-4">
+                        <i class="fas fa-mobile-alt text-indigo-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-2">Mobile Ready</h3>
+                    <p class="text-gray-600">Access your travel plans anytime, anywhere with our responsive design.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trip Planner Section -->
+    <section id="trip-planner" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    Plan Your Perfect Trip
+                </h2>
+                <p class="text-lg text-gray-600">
+                    Let our AI help you create the perfect itinerary
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg p-8">
+                <form id="tripPlannerForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-map-marker-alt mr-1"></i>Destination
+                            </label>
+                            <input type="text" id="destination" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Where do you want to go?">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-calendar mr-1"></i>Travel Dates
+                            </label>
+                            <input type="date" id="travelDate" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-users mr-1"></i>Number of Travelers
+                            </label>
+                            <select id="travelers" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="1">1 Person</option>
+                                <option value="2">2 People</option>
+                                <option value="3">3 People</option>
+                                <option value="4">4 People</option>
+                                <option value="5+">5+ People</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-dollar-sign mr-1"></i>Budget Range
+                            </label>
+                            <select id="budget" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                <option value="budget">Budget ($0-$500)</option>
+                                <option value="moderate">Moderate ($500-$1500)</option>
+                                <option value="comfortable">Comfortable ($1500-$3000)</option>
+                                <option value="luxury">Luxury ($3000+)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-info-circle mr-1"></i>Travel Preferences
+                        </label>
+                        <textarea id="preferences" rows="4" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Tell us about your travel preferences, interests, and any special requirements..."></textarea>
+                    </div>
+                    
+                    <div class="flex justify-center">
+                        <button type="submit" class="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition transform hover:scale-105">
+                            <i class="fas fa-magic mr-2"></i>Generate AI Itinerary
+                        </button>
+                    </div>
+                </form>
+                
+                <div id="tripResults" class="hidden mt-8 p-6 bg-blue-50 rounded-lg">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-4">
+                        <i class="fas fa-sparkles text-blue-600 mr-2"></i>Your AI-Generated Itinerary
+                    </h3>
+                    <div id="itineraryContent" class="space-y-4">
+                        <!-- AI-generated content will appear here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bookings Section -->
+    <section id="bookings" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    My Bookings
+                </h2>
+                <p class="text-lg text-gray-600">
+                    Manage your travel bookings and reservations
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-900">Upcoming Trips</h3>
+                            <button class="text-blue-600 hover:text-blue-700">
+                                <i class="fas fa-plus mr-1"></i>Add Booking
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <div class="border rounded-lg p-4 hover:shadow-md transition">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex space-x-4">
+                                        <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-plane text-blue-600 text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900">Tokyo, Japan</h4>
+                                            <p class="text-sm text-gray-600">May 10-25, 2024</p>
+                                            <div class="flex items-center space-x-4 mt-2">
+                                                <span class="text-sm text-gray-500">
+                                                    <i class="fas fa-ticket-alt mr-1"></i>Flight & Hotel
+                                                </span>
+                                                <span class="text-sm font-medium text-green-600">Confirmed</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="text-blue-600 hover:text-blue-700">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="border rounded-lg p-4 hover:shadow-md transition">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex space-x-4">
+                                        <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center">
+                                            <i class="fas fa-hotel text-green-600 text-xl"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-semibold text-gray-900">Rome, Italy</h4>
+                                            <p class="text-sm text-gray-600">June 15-22, 2024</p>
+                                            <div class="flex items-center space-x-4 mt-2">
+                                                <span class="text-sm text-gray-500">
+                                                    <i class="fas fa-bed mr-1"></i>Hotel Only
+                                                </span>
+                                                <span class="text-sm font-medium text-green-600">Confirmed</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button class="text-blue-600 hover:text-blue-700">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Quick Stats</h3>
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Total Trips</span>
+                                <span class="font-semibold">12</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">This Year</span>
+                                <span class="font-semibold">3</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Total Spent</span>
+                                <span class="font-semibold">$8,450</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Quick Actions</h3>
+                        <div class="space-y-3">
+                            <button class="w-full text-left px-4 py-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                <i class="fas fa-search mr-2"></i>Search Flights
+                            </button>
+                            <button class="w-full text-left px-4 py-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                <i class="fas fa-hotel mr-2"></i>Find Hotels
+                            </button>
+                            <button class="w-full text-left px-4 py-2 bg-gray-50 rounded-lg hover:bg-gray-100 transition">
+                                <i class="fas fa-car mr-2"></i>Rent a Car
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Maps Section -->
+    <section id="maps" class="py-16 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    Interactive Maps
+                </h2>
+                <p class="text-lg text-gray-600">
+                    Explore destinations with our interactive map interface
+                </p>
+            </div>
+            
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="h-96 bg-gray-200 relative">
+                    <div class="absolute inset-0 flex items-center justify-center">
+                        <div class="text-center">
+                            <i class="fas fa-map-marked-alt text-6xl text-gray-400 mb-4"></i>
+                            <p class="text-gray-600">Interactive map would be displayed here</p>
+                            <p class="text-sm text-gray-500">Integrate with Google Maps or Mapbox for full functionality</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-6">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="text-center">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-map-pin text-blue-600"></i>
+                            </div>
+                            <h4 class="font-semibold">Popular Destinations</h4>
+                            <p class="text-sm text-gray-600">Explore trending travel spots</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-route text-green-600"></i>
+                            </div>
+                            <h4 class="font-semibold">Route Planning</h4>
+                            <p class="text-sm text-gray-600">Plan your travel routes</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-landmark text-purple-600"></i>
+                            </div>
+                            <h4 class="font-semibold">Local Attractions</h4>
+                            <p class="text-sm text-gray-600">Find nearby points of interest</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- AI Assistant Section -->
+    <section id="ai-assistant" class="py-16 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
+                    TravelMate AI Assistant
+                </h2>
+                <p class="text-lg text-gray-600">
+                    Get instant travel advice from our AI-powered assistant
+                </p>
+            </div>
+            
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center mb-4">
+                        <div class="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center mr-3">
+                            <i class="fas fa-robot text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-gray-900">TravelMate AI</h3>
+                            <p class="text-sm text-gray-600">Your personal travel assistant</p>
+                        </div>
+                    </div>
+                    
+                    <div id="chatMessages" class="h-96 overflow-y-auto border rounded-lg p-4 mb-4 bg-gray-50">
+                        <div class="flex items-start mb-4">
+                            <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-2">
+                                <i class="fas fa-robot text-white text-sm"></i>
+                            </div>
+                            <div class="bg-white rounded-lg p-3 max-w-xs">
+                                <p class="text-sm">Hello! I'm your TravelMate AI assistant. How can I help you plan your perfect trip today?</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <input type="text" id="chatInput" class="flex-1 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Ask me anything about travel...">
+                        <button onclick="sendMessage()" class="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700 transition">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <button onclick="askQuestion('Best time to visit Japan?')" class="px-3 py-1 bg-gray-100 rounded-full text-sm hover:bg-gray-200">
+                            Best time to visit Japan?
+                        </button>
+                        <button onclick="askQuestion('Budget for Europe trip?')" class="px-3 py-1 bg-gray-100 rounded-full text-sm hover:bg-gray-200">
+                            Budget for Europe trip?
+                        </button>
+                        <button onclick="askQuestion('Packing tips?')" class="px-3 py-1 bg-gray-100 rounded-full text-sm hover:bg-gray-200">
+                            Packing tips?
+                        </button>
+                        <button onclick="askQuestion('Travel insurance?')" class="px-3 py-1 bg-gray-100 rounded-full text-sm hover:bg-gray-200">
+                            Travel insurance?
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center mb-4">
+                        <i class="fas fa-plane text-blue-400 text-xl mr-2"></i>
+                        <span class="text-xl font-bold">TRAVELMATE</span>
+                    </div>
+                    <p class="text-gray-400">Your AI-powered travel companion for unforgettable adventures around the world.</p>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Explore</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#trip-planner" class="hover:text-white">Trip Planner</a></li>
+                        <li><a href="#bookings" class="hover:text-white">My Bookings</a></li>
+                        <li><a href="#maps" class="hover:text-white">Maps</a></li>
+                        <li><a href="#ai-assistant" class="hover:text-white">AI Assistant</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-white">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-white">Terms of Service</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Connect</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-facebook text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-instagram text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 TRAVELMATE. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">Login to TRAVELMATE</h2>
+                <button onclick="closeLoginModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                    <input type="email" id="loginEmail" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter your email" required>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                    <input type="password" id="loginPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                    Login
+                </button>
+            </form>
+            
+            <div class="mt-6 text-center">
+                <p class="text-gray-600">Don't have an account? <a href="#" class="text-blue-600 hover:text-blue-700">Sign up</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobileMenu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Login modal functions
+        function showLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Simulate login (in real app, this would be an API call)
+            if (email && password) {
+                localStorage.setItem('user', JSON.stringify({ email: email, name: email.split('@')[0] }));
+                closeLoginModal();
+                showNotification('Login successful! Welcome back.');
+                updateNavigation();
+            }
+        });
+
+        // Update navigation based on login status
+        function updateNavigation() {
+            const user = JSON.parse(localStorage.getItem('user'));
+            const loginButton = document.querySelector('button[onclick="showLoginModal()"]');
+            
+            if (user) {
+                loginButton.innerHTML = `<i class="fas fa-user mr-2"></i>${user.name}`;
+                loginButton.onclick = function() {
+                    if (confirm('Do you want to logout?')) {
+                        localStorage.removeItem('user');
+                        location.reload();
+                    }
+                };
+            }
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 fade-in';
+            notification.innerHTML = `<i class="fas fa-check-circle mr-2"></i>${message}`;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Trip planner form handler
+        document.getElementById('tripPlannerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const destination = document.getElementById('destination').value;
+            const date = document.getElementById('travelDate').value;
+            const travelers = document.getElementById('travelers').value;
+            const budget = document.getElementById('budget').value;
+            const preferences = document.getElementById('preferences').value;
+            
+            // Show loading state
+            const resultsDiv = document.getElementById('tripResults');
+            const contentDiv = document.getElementById('itineraryContent');
+            
+            resultsDiv.classList.remove('hidden');
+            contentDiv.innerHTML = '<div class="text-center"><div class="loading-spinner mx-auto"></div><p class="mt-4">Generating your AI itinerary...</p></div>';
+            
+            // Simulate AI response (in real app, this would be an API call)
+            setTimeout(() => {
+                const itinerary = generateMockItinerary(destination, date, travelers, budget, preferences);
+                contentDiv.innerHTML = itinerary;
+            }, 2000);
+        });
+
+        // Generate mock itinerary
+        function generateMockItinerary(destination, date, travelers, budget, preferences) {
+            return `
+                <div class="space-y-4">
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-semibold text-gray-900 mb-2">
+                            <i class="fas fa-calendar-day text-blue-600 mr-2"></i>Day 1 - Arrival
+                        </h4>
+                        <p class="text-gray-600">Arrive in ${destination}, check into your hotel, and explore the local area.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-semibold text-gray-900 mb-2">
+                            <i class="fas fa-calendar-day text-blue-600 mr-2"></i>Day 2 - City Tour
+                        </h4>
+                        <p class="text-gray-600">Guided city tour including major attractions and local cuisine.</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-lg border">
+                        <h4 class="font-semibold text-gray-900 mb-2">
+                            <i class="fas fa-calendar-day text-blue-600 mr-2"></i>Day 3 - Adventure
+                        </h4>
+                        <p class="text-gray-600">Outdoor activities and adventure sports based on your preferences.</p>
+                    </div>
+                    <div class="bg-blue-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-gray-900 mb-2">
+                            <i class="fas fa-info-circle text-blue-600 mr-2"></i>AI Recommendations
+                        </h4>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li>• Best time to visit: ${date || 'Flexible dates'}</li>
+                            <li>• Estimated budget: $${Math.floor(Math.random() * 2000) + 500}</li>
+                            <li>• Perfect for ${travelers} traveler(s)</li>
+                            <li>• Weather: Expected to be pleasant</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Chat functions
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message) {
+                addChatMessage(message, 'user');
+                input.value = '';
+                
+                // Simulate AI response
+                setTimeout(() => {
+                    const response = generateAIResponse(message);
+                    addChatMessage(response, 'ai');
+                }, 1000);
+            }
+        }
+
+        function askQuestion(question) {
+            document.getElementById('chatInput').value = question;
+            sendMessage();
+        }
+
+        function addChatMessage(message, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'flex items-start mb-4 fade-in';
+            
+            if (sender === 'user') {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center mr-2">
+                        <i class="fas fa-user text-gray-600 text-sm"></i>
+                    </div>
+                    <div class="bg-blue-600 text-white rounded-lg p-3 max-w-xs">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center mr-2">
+                        <i class="fas fa-robot text-white text-sm"></i>
+                    </div>
+                    <div class="bg-white rounded-lg p-3 max-w-xs">
+                        <p class="text-sm">${message}</p>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function generateAIResponse(message) {
+            const responses = {
+                'japan': 'Japan is beautiful year-round! Spring (March-May) for cherry blossoms, Fall (September-November) for autumn colors. Summer can be hot but great for festivals.',
+                'budget': 'For Europe, budget around $100-150 per day including accommodation, food, and activities. Asia can be $50-80 per day. Always factor in flights and insurance!',
+                'packing': 'Pack light! Essentials: comfortable shoes, weather-appropriate clothing, universal adapter, basic first aid, copies of documents, and any medications.',
+                'insurance': 'Travel insurance is crucial! Look for coverage including medical emergencies, trip cancellation, lost luggage, and adventure activities if planned.',
+                'default': 'That\'s a great question! I recommend researching your destination thoroughly, checking visa requirements, and considering travel insurance. Would you like more specific advice?'
+            };
+            
+            const lowerMessage = message.toLowerCase();
+            for (const [key, response] of Object.entries(responses)) {
+                if (lowerMessage.includes(key)) {
+                    return response;
+                }
+            }
+            
+            return responses.default;
+        }
+
+        // Smooth scrolling for navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Update active navigation link on scroll
+        window.addEventListener('scroll', function() {
+            const sections = document.querySelectorAll('section[id]');
+            const navLinks = document.querySelectorAll('.nav-link');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (pageYOffset >= sectionTop - 200) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateNavigation();
+            
+            // Add enter key support for chat
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+        });
+
+        // Helper functions to show sections
+        function showTripPlanner() {
+            document.getElementById('trip-planner').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showAIAssistant() {
+            document.getElementById('ai-assistant').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

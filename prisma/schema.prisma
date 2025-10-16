@@ -1,0 +1,134 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String?
+  password        String?
+  phone           String?
+  avatar          String?
+  memberSince     DateTime @default(now())
+  loyaltyPoints   Int      @default(0)
+  membershipLevel String   @default("Bronze")
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // Relations
+  trips           Trip[]
+  bookings        Booking[]
+  reviews         Review[]
+  savedPlaces     SavedPlace[]
+}
+
+model Trip {
+  id          String   @id @default(cuid())
+  title       String
+  destination String
+  startDate   DateTime
+  endDate     DateTime
+  description String?
+  budget      Float?
+  travelers   Int      @default(1)
+  status      String   @default("planning") // planning, confirmed, completed, cancelled
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  days        TripDay[]
+  bookings    Booking[]
+}
+
+model TripDay {
+  id        String   @id @default(cuid())
+  tripId    String
+  dayNumber Int
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  trip      Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  activities Activity[]
+}
+
+model Activity {
+  id          String   @id @default(cuid())
+  tripDayId   String
+  time        String
+  title       String
+  description String?
+  location    String?
+  cost        Float?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  tripDay     TripDay   @relation(fields: [tripDayId], references: [id], onDelete: Cascade)
+}
+
+model Booking {
+  id               String   @id @default(cuid())
+  type             String   // flight, hotel, car, activity
+  title            String
+  destination      String
+  startDate        DateTime
+  endDate          DateTime
+  price            Float
+  status           String   @default("pending") // pending, confirmed, cancelled, completed
+  bookingReference String   @unique
+  description      String?
+  userId           String
+  tripId           String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  trip             Trip?    @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  reviews          Review[]
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int      // 1-5
+  comment   String?
+  userId    String
+  bookingId String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  booking   Booking? @relation(fields: [bookingId], references: [id], onDelete: SetNull)
+}
+
+model SavedPlace {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   // hotel, restaurant, attraction, transport, shopping
+  location    String
+  lat         Float
+  lng         Float
+  description String?
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
